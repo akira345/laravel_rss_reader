@@ -1,20 +1,56 @@
 {
   "extends": [
-    "config:base"
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
   ],
   "timezone": "Asia/Tokyo",
+  "schedule": [
+    "* 0-5 * * 1"
+  ],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "minimumReleaseAge": "3 days",
   "lockFileMaintenance": {
     "enabled": true
   },
+  "vulnerabilityAlerts": {
+    "groupName": "security updates",
+    "labels": [
+      "security"
+    ],
+    "automerge": false,
+    "minimumReleaseAge": null
+  },
   "packageRules": [
     {
-      "updateTypes": [
+      "description": "CI成功後、破壊的変更でない更新を自動マージ",
+      "matchUpdateTypes": [
         "minor",
         "patch",
-        "pin",
-        "digest"
+        "pin"
       ],
-      "automerge": true
+      "matchIsBreaking": false,
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "platformAutomerge": false
+    },
+    {
+      "description": "GitHub ActionsとCIコンテナは手動レビュー必須",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "major更新は手動レビュー必須",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "labels": [
+        "breaking-change"
+      ]
     }
   ]
 }
