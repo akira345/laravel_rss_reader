@@ -12,13 +12,16 @@ on:
 env:
   NODE_OPTIONS: '--max-old-space-size=4096'
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: test
     runs-on: "ubuntu-latest"
     services:
       postgres:
-        image: akira345/postgres17-ja_jp-locale:latest
+        image: akira345/postgres17-ja_jp-locale:latest@sha256:07a925599ba0ea53d2deba444efede8958428dcd60309c00534b607dfaa46e08
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: password
@@ -28,16 +31,18 @@ jobs:
         # needed because the postgres container does not provide a healthcheck
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
       mailcatcher:
-        image: schickling/mailcatcher
+        image: sj26/mailcatcher:latest@sha256:fd7457aa617aac5bfb4855af7f65c9c4fd83fe559d6a543b9fa7aa4eb8f92556
         ports:
           - 1080:1080
           - 1025:1025
       memcached:
-        image: memcached:latest
+        image: memcached:latest@sha256:ffae7f8a1a946f8448a88f8a3ab0a77b847add81f9a3ecfffeaa553fff4a5078
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2.41.0
         with:
           php-version: '8.5.12'
           extensions: mbstring, opcache, memcached
@@ -45,8 +50,8 @@ jobs:
       - name: Copy environment file
         run: cp .env.github .env
       - name: Directory Permissions
-        run: chmod -R 777 storage bootstrap/cache
-      - uses: actions/setup-node@v7
+        run: chmod -R u+rwX,g+rwX,o-rwx storage bootstrap/cache
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -64,6 +69,6 @@ jobs:
         run: php artisan migrate --seed
       - name: runTest
         run: ./vendor/bin/phpunit --coverage-clover clover.xml
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./clover.xml
