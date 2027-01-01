@@ -21,7 +21,7 @@ jobs:
     runs-on: "ubuntu-latest"
     services:
       postgres:
-        image: akira345/postgres17-ja_jp-locale:latest@sha256:07a925599ba0ea53d2deba444efede8958428dcd60309c00534b607dfaa46e08
+        image: akira345/postgres18-ja_jp-locale:latest
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: password
